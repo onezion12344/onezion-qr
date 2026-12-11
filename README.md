@@ -21,7 +21,7 @@ Relay URL for the HKU code: https://onezion12344.github.io/onezion-qr/w/hku-tale
 - `links.json` lists the links: `slug`, `label`, `source`, `start`, `end`. Times are ISO 8601 with an explicit offset (`+08:00` for HKT). It holds nothing secret.
 - `build.mjs` (Node, no dependencies) writes the site to `_site/`. Each link gets `w/<slug>/index.html` in one of three states: not active yet, live, or expired. Only a live page contains the WeChat QR, inlined as a `data:` image. It also writes `build.json` with the build time and each link's state.
 - The WeChat QR comes from the Actions secret `WECHAT_QR_PNG_B64` (a base64 PNG). It is never committed; it exists only in the Pages artifact of builds where a link is live.
-- `.github/workflows/pages.yml` builds and deploys on every push to `main`, every hour at minute 7 (UTC, which is also minute 7 HKT), and on manual dispatch. A link therefore leaves the site within about an hour of its `end`.
+- `.github/workflows/pages.yml` builds and deploys on every push to `main`, twice an hour at minutes 7 and 37 (UTC minutes equal HKT minutes), and on manual dispatch. A link normally leaves the site within about 30 minutes of its `end`, and within about an hour even if one scheduled run is skipped.
 - A live page also carries a small script that swaps itself to the expired note if the viewer's clock is past `end`. That only covers the gap until the next rebuild; the rebuild is what removes the QR.
 - The build fails closed. A broken `links.json` entry is left out of the site and a live link with no secret shows "unavailable". The run still deploys, then turns red, so a mistake cannot keep an expired QR online.
 
@@ -58,7 +58,7 @@ Never commit the image or its base64; `.gitignore` blocks `*wechat*` and `*.b64`
 
 ## Limits
 
-- GitHub can start scheduled runs late, sometimes by tens of minutes, and Pages caches pages for up to 10 minutes. Expect a link to drop out within about an hour of `end`, occasionally later.
+- GitHub can start scheduled runs late or skip them under load, and Pages caches pages for up to 10 minutes. Expect a link to drop out within about an hour of `end`, occasionally later. On a brand-new repo the schedule took more than two hours to start. To force a rebuild, run `gh workflow run pages.yml -R onezion12344/onezion-qr`.
 - GitHub disables scheduled workflows in a public repo after 60 days without repository activity. Push a commit (or re-enable the workflow) before relying on a link that starts more than 60 days after the last commit.
 - The Pages artifact of each build is kept for 1 day, so a build made while a link was live stays downloadable from the Actions run for a day.
 - Anyone who saw the live page can keep a screenshot. Expiry stops new scans; it does not take back what was shown.

@@ -1,12 +1,13 @@
 name: Build and deploy
 
-# Rebuilds every hour so a link's page drops the WeChat QR within about an
-# hour of its window closing. GitHub may start scheduled runs a few minutes late.
+# Rebuilds twice an hour so a link's page drops the WeChat QR soon after its
+# window closes. GitHub starts scheduled runs late or skips them under load, so
+# the second tick is margin, not precision.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "7 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions: {}
