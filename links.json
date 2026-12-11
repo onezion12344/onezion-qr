@@ -1,0 +1,12 @@
+{
+  "$comment": "One entry per printed QR. Times are ISO 8601 with an explicit offset; +08:00 is HKT. A link shows the WeChat QR only while start <= now <= end. Keep expired links here so their printed codes still show the expired note instead of a 404.",
+  "links": [
+    {
+      "slug": "hku-talent-2026",
+      "label": "HKU Talent Showcase",
+      "source": "hku-talent-2026-12-19",
+      "start": "2026-12-19T00:00+08:00",
+      "end": "2026-12-26T23:59+08:00"
+    }
+  ]
+}

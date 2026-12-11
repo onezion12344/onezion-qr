@@ -1,0 +1,63 @@
+name: Build and deploy
+
+# Rebuilds every hour so a link's page drops the WeChat QR within about an
+# hour of its window closing. GitHub may start scheduled runs a few minutes late.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      problems: ${{ steps.build.outputs.problems }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build site
+        id: build
+        run: node build.mjs
+        env:
+          WECHAT_QR_PNG_B64: ${{ secrets.WECHAT_QR_PNG_B64 }}
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      # The build fails closed (bad links are left out), so it always deploys
+      # first and only then turns the run red.
+      - name: Fail if the build reported problems
+        if: needs.build.outputs.problems != '0'
+        env:
+          PROBLEMS: ${{ needs.build.outputs.problems }}
+        run: |
+          echo "::error::The build reported ${PROBLEMS} problem(s). See the build job summary."
+          exit 1

@@ -1,0 +1,6 @@
+# Build output. Can contain the WeChat QR when a link is live.
+_site/
+
+# Guard against committing the real WeChat QR or its base64 by accident.
+*wechat*
+*.b64
