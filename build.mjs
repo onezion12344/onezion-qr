@@ -134,9 +134,10 @@ const metaLine = (l) => `<p class="meta">code ${esc(l.slug)} · src ${esc(l.sour
 const labelLine = (l) => `<p class="label">${esc(l.label)}</p>`;
 
 function expiredInner(l) {
+  const when = fmtDay(l.start) === fmtDay(l.end) ? `on ${fmtDay(l.end)}` : `from ${fmtDay(l.start)} to ${fmtDay(l.end)}`;
   return `
 <h1>This code has expired</h1>
-<p class="lede">Thanks for scanning. This code was live from ${esc(fmtDay(l.start))} to ${esc(fmtDay(l.end))} and has now been switched off. You can still find me here:</p>
+<p class="lede">Thanks for scanning. This code was live ${esc(when)} and has now been switched off. You can still find me here:</p>
 ${siteButton}
 ${metaLine(l)}`;
 }
