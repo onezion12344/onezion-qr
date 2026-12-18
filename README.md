@@ -8,7 +8,7 @@ Site: https://onezion12344.github.io/onezion-qr/
 
 ## Links
 
-Each printed code encodes `https://onezion12344.github.io/onezion-qr/w/<slug>/?src=<source>`. The `src` value says which printed code was scanned. GitHub Pages keeps no visitor logs, so nothing counts scans yet (see [Source tracking](#source-tracking)); the table records which `src` belongs to which code so the numbers can be read once tracking exists.
+Each printed code encodes `https://onezion12344.github.io/onezion-qr/w/<slug>/?src=<source>`. The `src` value says which printed code was scanned. Every relay page carries a cookieless Cloudflare Web Analytics beacon (see [Source tracking](#source-tracking)). Cloudflare does not log query strings, so scans are counted per scene path `/onezion-qr/w/<slug>/`; the table below maps each `slug` to the printed code it belongs to.
 
 | slug | label | src | window (HKT) | printed QR |
 | --- | --- | --- | --- | --- |
@@ -65,7 +65,11 @@ Never commit the image or its base64; `.gitignore` blocks `*wechat*` and `*.b64`
 
 ## Source tracking
 
-Not wired yet; it needs the owner's approval because every option involves a third party. The lightest option is a [GoatCounter](https://www.goatcounter.com/) no-JavaScript pixel on relay pages: free for personal use, open source, no cookies, one `<img>` tag that records the path and `src`. Until then, `src` stays in every relay URL and in the table above.
+Cloudflare Web Analytics, cookieless (owner decision, 2026-12-17). It is the same site token as onezion12344.github.io: manual JS snippet setup, because GitHub Pages is not proxied through Cloudflare. `build.mjs` writes the beacon into every page through `page()`; the token lives in the single constant `CF_WEB_ANALYTICS_TOKEN`.
+
+Cloudflare Web Analytics does not log query strings, so `src` is not reported. A scan is still attributable to its scene by path: each link has its own page `/onezion-qr/w/<slug>/`, and `links.json` maps `slug` ↔ `source`. To read scans, open Cloudflare dashboard → Analytics & Logs → Web Analytics → `onezion12344.github.io` and filter by path `/onezion-qr/w/<slug>/` (for example `/onezion-qr/w/hku-talent-2026/`). No cookies and no other tracker are used; `src` stays in every relay URL and in the table above.
+
+The token is a public site token (it appears in the page HTML), not a secret. If it is ever missing or wrong, the pages still build and work; only analytics stop.
 
 ## Files
 

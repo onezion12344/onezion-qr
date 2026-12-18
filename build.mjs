@@ -22,6 +22,15 @@ const OUT = join(ROOT, '_site');
 const BASE = '/onezion-qr';
 const REPO_URL = 'https://github.com/onezion12344/onezion-qr';
 const OWNER_URL = 'https://onezion12344.github.io/';
+// Cloudflare Web Analytics site token for onezion12344.github.io (site created
+// 2026-12-18, manual JS snippet). Public (it ships in every page's HTML), not a
+// secret. One Web Analytics site for the hostname covers both the main site and
+// these /onezion-qr/ pages.
+const CF_WEB_ANALYTICS_TOKEN = '27b7ee60997e695a1ddc25d2f4c633df';
+// Cookieless beacon. Cloudflare Web Analytics does not log query strings, so
+// scans are counted by the distinct scene path (/onezion-qr/w/<slug>/);
+// links.json maps each slug to its printed-code source.
+const ANALYTICS_BEACON = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}'></script>`;
 const HKT_OFFSET_MS = 8 * 60 * 60 * 1000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ON_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
@@ -123,7 +132,9 @@ ${body.trim()}
 <a href="${REPO_URL}">Source on GitHub</a>
 <a href="${OWNER_URL}">onezion12344.github.io</a>
 </div></footer>
-${script}</body>
+${script}
+${ANALYTICS_BEACON}
+</body>
 </html>
 `;
 }
